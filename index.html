@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>영어1 능률 오선영 1-3과 영작연습</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sweet', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#3B82F6', // blue-500
+                        secondary: '#6B7280', // gray-500
+                        accent: '#8B5CF6', // purple-500
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        @font-face {
+            font-family: 'Sweet';
+            src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2304-2@1.0/SUITE-Regular.woff2') format('woff2');
+            font-weight: 400;
+            font-display: swap;
+        }
+        body {
+            font-family: 'Sweet', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+        @keyframes scale-in {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .animate-scale-in { animation: scale-in 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="bg-slate-50 text-gray-800">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo, useCallback } = React;
+
+        // --- 데이터 처리 유틸리티 ---
+        const processSentenceToWords = (sentence) => {
+            let cleanText = sentence.trim();
+            // 문장 부호 제거 (괄호 포함)
+            cleanText = cleanText.replace(/[.,?!“”"‘’()]/g, ""); 
+            const tokens = cleanText.split(/\s+/);
+            
+            if (tokens.length > 0) {
+                // 첫 단어 소문자 처리 (I, I'm 등 제외)
+                let firstWord = tokens[0];
+                if (firstWord !== "I" && !firstWord.startsWith("I'") && !firstWord.startsWith("I’")) {
+                     firstWord = firstWord.charAt(0).toLowerCase() + firstWord.slice(1);
+                }
+                tokens[0] = firstWord;
+            }
+            return tokens;
+        };
+
+        // --- 원본 데이터 ---
+        const rawData = {
+            lesson1: [
+                { isImportant: false, korean: "직업을 선택하는 것은 젊은 사람들이 직면하는 인생의 가장 큰 결정 중 하나이다.", correct: "Choosing a career is one of the biggest life decisions young people face." },
+                { isImportant: false, korean: "올바른 진로를 계획하는 것은 어려울 수 있다.", correct: "Mapping out the right career path can be demanding." },
+                { isImportant: true, korean: "어떤 10대들은 직업 목표에 대해 뚜렷한 비전이 있는 반면, 다른 청소년들은 직업 목표를 정하는 것을 어려워한다.", correct: "While some teenagers have a clear vision of their career goals, others struggle to define them." },
+                { isImportant: false, korean: "이럴 때 롤모델이 도움이 될 수 있다.", correct: "This is where role models can be useful." },
+                { isImportant: true, korean: "그들은 청소년들에게 지도와 성공하는 데 필요한 목적의식을 제공함으로써 그들이 진로 계획을 시작하도록 도와준다.", correct: "They help young people start to plan their careers by providing them with guidance and the sense of purpose they need to succeed." },
+                { isImportant: false, korean: "우리는 10대 독자들에게 그들의 롤모델과 롤모델에게서 가장 존경하는 자질에 대해 물어보았다.", correct: "We asked our teenage readers about their role models and the qualities they admire most in them." },
+                { isImportant: false, korean: "각 학생의 이야기를 읽고 나면, 직업 목표를 세우는 데 있어서 롤모델이 미칠 수 있는 엄청난 영향에 대해 더 잘 이해하게 될 것이다.", correct: "After you read each student's story, you will get a better idea of the profound impact role models can have when it comes to shaping career goals." },
+                { isImportant: false, korean: "민지: 내 롤모델은 프랑스 해양 탐험가, 발명가, 영화 제작자인 Jacques Cousteau다.", correct: "Minji : My role model is Jacques Cousteau, a French ocean explorer, inventor, and filmmaker." },
+                { isImportant: false, korean: "그는 수중 세계의 경이로움을 탐험하고 기록하는 데 그의 삶을 바쳤다.", correct: "He dedicated his life to exploring and documenting the wonders of the underwater world." },
+                { isImportant: false, korean: "젊었을 때 그는 조종사가 되기를 꿈꿨지만, 끔찍한 교통사고로 두 팔이 모두 부러졌다.", correct: "As a young man, he dreamed of becoming a pilot, but then he broke both of his arms in a terrible car accident." },
+                { isImportant: false, korean: "Cousteau는 물리 치료의 일환으로 수영을 시작했다.", correct: "As part of his physical therapy, Cousteau began swimming." },
+                { isImportant: false, korean: "그는 해양의 신비로움에 호기심을 가지게 되었고, 더 깊이 탐험하고 싶어 했다.", correct: "He became intrigued by the mysteries of the ocean, and he wanted to explore further." },
+                { isImportant: false, korean: "하지만 그 당시에 사용할 수 있었던 잠수 장비는 부적합했다.", correct: "However, the diving equipment available at that time was insufficient." },
+                { isImportant: false, korean: "Cousteau는 포기하는 대신 자신만의 장비를 만들기로 결심했다.", correct: "Instead of giving up, Cousteau decided to create his own equipment." },
+                { isImportant: true, korean: "오랜 실패 끝에 그는 마침내 휴대용 호흡 기계를 개발하는 데 성공했고, 이 장비를 ‘Aqua-Lung’이라고 불렀다.", correct: "After a long series of failed attempts, he finally succeeded in developing a portable breathing device, which he called the “Aqua-Lung.”" },
+                { isImportant: false, korean: "Cousteau는 1956년 개봉한 흥미로운 다큐멘터리 영화로 그의 수중 세계 경험을 세상과 공유했다.", correct: "Cousteau shared his underwater experiences with the world in a compelling documentary film released in 1956." },
+                { isImportant: false, korean: "이 영화는 바다에 대한 사람들의 인식을 바꾸었고, 해양 보존에 대한 필요성을 널리 알렸다.", correct: "It transformed people’s perceptions of the ocean and promoted the need for marine conservation." },
+                { isImportant: true, korean: "Cousteau의 호기심은 그를 새로운 분야에 끊임없이 도전하게 했고, 그의 열정은 불가능한 것을 현실로 만들게 했다.", correct: "Cousteau’s curiosity drove him to constantly challenge himself in new areas, and his passion enabled him to make the impossible a reality." },
+                { isImportant: false, korean: "Cousteau의 인생 이야기는 내가 할 수 있는 것의 한계를 뛰어넘도록 격려했다.", correct: "Cousteau’s life story inspired me to push the boundaries of what I can do." },
+                { isImportant: false, korean: "Cousteau 덕분에 나는 인생에서 다양한 것들에 도전하는 것이 두렵지 않다.", correct: "Because of him, I am not afraid to try different things in life." },
+                { isImportant: false, korean: "나에게 가장 잘 맞는 것을 찾을 때까지 나는 계속 탐구할 것이다.", correct: "I will keep exploring until I find what suits me best." },
+                { isImportant: false, korean: "선호: 사람들이 내 롤모델에 대해 물어보면 나는 항상 Joan Procter라고 말한다.", correct: "Sunho : When people ask me about my role model, I always say that it is Joan Procter." },
+                { isImportant: false, korean: "그녀에 대해 들어보지 못했을지도 모르지만, 그녀는 20세기 초반에 파충류를 전문으로 다룬 저명한 동물학자였다.", correct: "You may not have heard of her, but she was a notable zoologist who specialized in reptiles in the early 20th century." },
+                { isImportant: true, korean: "그녀는 내게 특정 분야에 전념하는 것은 한 사람의 경력을 형성하는 데 중요하다는 것을 가르쳐 주었다.", correct: "She taught me that devotion to a particular field is important for shaping one’s career." },
+                { isImportant: false, korean: "Procter는 어린 시절에 자연과 동물을 탐험하는 것에 몰두했다.", correct: "During her childhood, Procter immersed herself in the exploration of nature and animals." },
+                { isImportant: false, korean: "비록 그녀의 아버지가 파충류를 싫어했지만, 그녀는 도마뱀, 뱀, 심지어 새끼 악어도 반려동물로 키웠다.", correct: "Although her father hated reptiles, she kept lizards, snakes, and even a baby crocodile as pets." },
+                { isImportant: false, korean: "그들은 그녀가 사랑하고 돌봐주었던 특별한 친구들이었다.", correct: "They were special companions that she loved and took care of." },
+                { isImportant: false, korean: "그녀는 뛰어난 학생이었지만, 건강 문제로 대학에 진학하지 못했다.", correct: "She was a brilliant student, but health problems prevented her from attending university." },
+                { isImportant: true, korean: "하지만, 동물학에 대한 그녀의 열정은 아주 강해서 그녀를 계속 앞으로 나아가게 했고, 그녀는 혼자 힘으로 공부를 계속했다.", correct: "However, her passion for zoology was so strong that it kept her moving forward, and she continued her studies on her own." },
+                { isImportant: false, korean: "Procter는 동물학에 대한 광범위한 지식을 쌓았다.", correct: "Procter accumulated extensive knowledge of zoology." },
+                { isImportant: false, korean: "그녀는 유명한 파충류 전문가였던 George Boulenger와 의견을 나누기 위해 편지를 주고받기 시작했다.", correct: "She began exchanging letters with George Boulenger, a prominent expert on reptiles, in order to share ideas." },
+                { isImportant: false, korean: "그는 그녀에게 아주 깊은 인상을 받아서 그녀를 British Museum에서 자신의 조수로 채용했다.", correct: "He was so impressed that he hired her as his assistant at the British Museum." },
+                { isImportant: false, korean: "몇 년 후, 그녀는 London Zoo의 첫 번째 여성 파충류 큐레이터가 되었다.", correct: "A few years later, she became the first female curator of reptiles at the London Zoo." },
+                { isImportant: true, korean: "그곳에서 그녀는 아생 동물을 더 잘 돌보고 번식시킬 수 있게 하는 새로운 기술을 포함시킴으로써 Reptile House의 설계에 적극적으로 기여했다.", correct: "There, she actively contributed to the design of the Reptile House by incorporating new technology that allowed for better care and breeding of wild animals." },
+                { isImportant: false, korean: "나도 그녀처럼 내가 열정을 가지고 있는 분야에 전념하고 싶다.", correct: "Like her, I want to dedicate myself to a field that I have a passion for." },
+                { isImportant: false, korean: "이러한 이유로, 나는 내 진정한 관심이 어디에 있는지 깊이 생각해 보기 위해 시간을 가질 것이다.", correct: "For this reason, I will take my time to think deeply about where my true interests lie." },
+                { isImportant: false, korean: "운이 좋다면 언젠가 내 열정 중 하나가 보람 있는 직업으로 이어질 것이다.", correct: "If I am fortunate, one of my passions might someday lead to a rewarding career." },
+                { isImportant: false, korean: "유빈: 애니메이션을 좋아하는 사람으로서, 내 롤모델은 항상 김상진이었다.", correct: "Yubin : As someone who loves animation, my role model has always been Kim Sang-jin." },
+                { isImportant: false, korean: "그는 Walt Disney 애니메이션 스튜디오에서 일한 최초의 한국인 애니메이터였다.", correct: "He was the first Korean animator to work for Walt Disney Animation Studios." },
+                { isImportant: true, korean: "나는 그가 세계적으로 유명한 회사에서 일했다는 사실을 넘어, 그가 마주했던 어려움에도 불구하고 자신의 꿈을 추구했다는 점에서 그를 존경한다.", correct: "Beyond the fact that he worked for a world-famous company, I admire him for pursuing his dream despite the difficulties he faced." },
+                { isImportant: false, korean: "그는 어렸을 때부터 그림 그리는 것에 열정적이었다.", correct: "From a young age, Kim was enthusiastic about drawing." },
+                { isImportant: false, korean: "하지만 고등학교 때 색약 진단을 받으면서 대학에서 미술을 공부하고자 했던 그의 꿈에 지장이 갔다.", correct: "However, his dream of studying art in college was disrupted when he was diagnosed with color vision deficiency during high school." },
+                { isImportant: false, korean: "놀랍게도 그는 이 불행으로 좌절하지 않았다.", correct: "Surprisingly, he didn’t allow this misfortune to discourage him." },
+                { isImportant: false, korean: "대신에, 그는 자신의 상태를 단지 누구에게나 일어날 수 있는 사소한 문제로 여겼다.", correct: "Instead, he simply viewed his condition as a minor issue that could happen to anyone." },
+                { isImportant: false, korean: "그는 경제학 학위를 받고 졸업했지만, 색을 다루지 않으면서 미술과 관련된 직업을 찾았다.", correct: "Although he graduated with a degree in economics, he searched for a job related to art that wouldn’t involve working with colors." },
+                { isImportant: false, korean: "그는 몇몇 애니메이터들이 오직 연필만으로 작업한다는 것을 알아냈고, 한국에 있는 모든 애니메이션 스튜디오에 자신의 포트폴리오를 보냈다.", correct: "He found out that some animators work only in pencil, so he sent his portfolio to all the animation studios in Korea." },
+                { isImportant: false, korean: "그중 한 곳에서 그에게 기회를 주었고, 그는 마침내 그의 커리어를 시작할 수 있었다.", correct: "One of them gave him an opportunity, and he was finally able to start his career." },
+                { isImportant: true, korean: "그가 37세에 결국 Disney에서 일할 수 있게 했던 것은 그의 노력과 재능이었다.", correct: "It was his hard work and talent that eventually led him to a position at Disney at the age of 37." },
+                { isImportant: false, korean: "나는 그의 끈기와 인생에서의 어려움을 대하는 태도를 높이 평가한다.", correct: "I give him a lot of credit for his persistence and his attitude toward the challenges in his life." },
+                { isImportant: false, korean: "나도 절대 내 꿈을 포기하지 않을 것이다.", correct: "I'll never give up on my dreams." },
+                { isImportant: true, korean: "만약 어려움을 맞닥뜨리게 된다면, 그가 그랬던 것처럼 그저 꿈을 추구하는 다른 방법을 찾을 것이다.", correct: "If I encounter difficulties, I will simply find another way to pursue them, just as he did." },
+                { isImportant: false, korean: "독자들이 공유한 이야기들은 청소년들을 직업 목표로 인도하는 데 있어서 롤모델의 중요성을 강조한다.", correct: "These stories shared by our readers emphasize the importance of role models in guiding teenagers toward their career goals." },
+                { isImportant: false, korean: "분야에 상관없이 롤모델은 끈기, 헌신, 낙관주의와 같은 자질을 가지고 있어서 우리에게 영감을 준다.", correct: "Role models, regardless of their field, inspire us because they possess qualities like persistence, commitment, and optimism." },
+                { isImportant: false, korean: "아직 롤모델을 찾지 못했다면 어쩌면 이제 롤모델을 찾기 시작할 때일지도 모른다.", correct: "If you haven’t found a role model yet, perhaps it’s time to start searching for one." },
+                { isImportant: false, korean: "진로 탐색에서의 첫걸음을 내딛도록 당신을 격려할 수 있는 누군가를 찾아보아라.", correct: "Try to find someone who can encourage you to take the first step in your career exploration." }
+            ],
+            lesson2: [
+                { isImportant: false, korean: "진행자: 안녕하세요, 여러분!", correct: "Host: Hello, everyone!" },
+                { isImportant: false, korean: "Science Report에 오신 걸 환영합니다.", correct: "Welcome to Science Report." },
+                { isImportant: false, korean: "저는 진행자 Alvin Stuart입니다.", correct: "I’m your host, Alvin Stuart." },
+                { isImportant: true, korean: "우리 모두 몸을 운동시키는 것이 얼마나 중요한지 알고 있습니다.", correct: "We all know how important it is for us to exercise our bodies." },
+                { isImportant: false, korean: "하지만 우리의 뇌는 어떨까요?", correct: "But what about our brains?" },
+                { isImportant: true, korean: "우리의 정신도 운동시키는 것이 중요하단 걸 아셨나요?", correct: "Did you know that it’s important to work out your mind, too?" },
+                { isImportant: false, korean: "Central 대학의 신경 과학 교수 Caitlin Yoon 박사님께서 더 잘 생각하는 사람이 될 수 있는 방법에 대해 이야기하고자 오늘 이 자리에 오셨습니다.", correct: "Dr. Caitlin Yoon, a professor of neuroscience at Central University, is here with us today to talk about how we can become better thinkers." },
+                { isImportant: false, korean: "Yoon 박사님, 저희와 함께 해주셔서 감사합니다!", correct: "Thank you for joining us, Dr. Yoon!" },
+                { isImportant: false, korean: "박사: 저를 초대해 주셔서 감사합니다.", correct: "Doctor: Thank you for having me." },
+                { isImportant: false, korean: "진행자: 박사님, 더 잘 생각하는 사람이 되는 비결이 뭔가요?", correct: "Host: Doctor, what is the secret to becoming a better thinker?" },
+                { isImportant: false, korean: "박사: 자, 청중에게 질문하면서 시작해 보고 싶습니다.", correct: "Doctor: Well, I want to begin by asking the audience a question." },
+                { isImportant: true, korean: "여러분이 공책과 펜을 사기 위해 가게에 들어갔다고 가정해 봅시다.", correct: "Suppose you go into a store to purchase a notebook and a pen." },
+                { isImportant: false, korean: "총가격은 1.10달러이고, 공책이 펜보다 1달러 더 비쌉니다.", correct: "The total price is $1.10, and the notebook costs $1 more than the pen." },
+                { isImportant: false, korean: "그렇다면 펜의 가격은 얼마일까요?", correct: "What is the price of the pen?" },
+                { isImportant: false, korean: "‘0.10달러’가 가장 먼저 떠올랐다면 손을 들어주세요.", correct: "Raise your hand if “$0.10” was the first thing that came to mind." },
+                { isImportant: false, korean: "진행자: 저도 그게 머릿속에서 떠올랐습니다.", correct: "Host: That’s what popped into my head." },
+                { isImportant: false, korean: "박사: 정답은 ‘0.05달러’입니다. 자, 다시 생각해 보세요.", correct: "Doctor: The correct answer is “$0.05.” Now, think again." },
+                { isImportant: false, korean: "여러분의 계산에서 오류를 발견했나요?", correct: "Do you see the error in your calculation?" },
+                { isImportant: true, korean: "펜의 가격이 0.10달러였다면 공책은 1.10달러일 겁니다. 그러면 총가격이 1.20달러가 됩니다.", correct: "If the price of the pen was $0.10, then the notebook would cost $1.10. That would make the total price $1.20." },
+                { isImportant: false, korean: "진행자: 이제 쉬운 문제 같아 보이네요.", correct: "Host: It seems like an easy question now." },
+                { isImportant: false, korean: "박사: 잠시 멈추고 시간을 가지면서 그것에 대해 신중하게 생각해 보면 여러분의 실수를 알아챌 수 있을 겁니다.", correct: "Doctor: If you pause, take your time, and carefully think about it, you will realize your mistake." },
+                { isImportant: true, korean: "이 간단한 문제는 우리의 뇌가 작동하는 근본적인 방법을 보여줍니다.", correct: "This simple question reveals the fundamental way that our brains work." },
+                { isImportant: false, korean: "실제로 뇌가 이용할 수 있는 두 가지 다른 시스템이 있는데, 그것은 System 1과 System 2입니다.", correct: "They actually have two different systems that they can utilize: System 1 and System 2." },
+                { isImportant: false, korean: "System 1은 본능을 기반으로 하고, 의식적인 통제 없이 작동합니다.", correct: "System 1 is based on instinct, and it works without our conscious control." },
+                { isImportant: false, korean: "우리의 뇌는 간단한 문장을 듣거나, 광고에 크게 쓰인 단어를 보거나, ‘2+2=?’처럼 쉬운 문제를 접할 때와 같이 무수히 많은 일상적인 상황들에 자연스럽게 이 시스템을 적용합니다.", correct: "Our brains naturally apply this system in countless everyday situations, such as when we hear simple sentences, see large words on advertisements, or encounter easy questions like “2+2=?”." },
+                { isImportant: true, korean: "이 시스템은 매우 빠르게 작동하는데, 우리의 감각 기관을 통해 들어오는 엄청난 양의 정보를 계속해서 처리해야 하기 때문입니다.", correct: "This system works very quickly, because it needs to continuously process enormous amounts of information coming in through our senses." },
+                { isImportant: false, korean: "제가 앞서 질문했던 문제에 ‘0.10달러’라는 답을 먼저 생각해 냈다면, 그것은 System 1의 자동적인 반응이었습니다.", correct: "If you initially came up with the answer “$0.10” to the question I asked earlier, that was the automatic response of System 1." },
+                { isImportant: false, korean: "진행자: 대단히 흥미롭네요!", correct: "Host: That is fascinating!" },
+                { isImportant: false, korean: "System 1이 우리가 일상생활에서 자주 마주치는 상황에 대한 빠르고 자동적인 반응을 만들어낸다면, System 2의 역할은 무엇인가요?", correct: "So if System 1 produces these rapid, automatic responses to situations we regularly encounter in daily life, what is the role of System 2?" },
+                { isImportant: false, korean: "박사: System 2는 추론과 더 깊은 의사 결정 과정을 책임집니다.", correct: "Doctor: System 2 is responsible for our reasoning and deeper decision-making processes." },
+                { isImportant: false, korean: "우리가 제품의 가격과 특징을 비교하고, 어떠한 주장의 타당성을 확인하거나, ‘238×79×451=?’처럼 어려운 문제를 마주할 때 우리의 뇌는 이 시스템을 사용합니다.", correct: "Our brains use this system when we compare the prices and features of products, check the validity of an argument, or encounter difficult questions like “238×79×451=?”." },
+                { isImportant: false, korean: "그것은 우리가 집중하거나 신중한 선택을 해야 할 때 의식적인 정신 활동을 통제합니다.", correct: "It controls conscious mental activities when we need to focus or make careful choices." },
+                { isImportant: false, korean: "그러나 System 2가 더 믿을 만하긴 하지만, 그것을 적용하는 데는 시간과 노력이 필요합니다.", correct: "However, while System 2 is more reliable, its application requires time and effort." },
+                { isImportant: true, korean: "여러분이 곰곰이 생각할 시간을 가진 후에 공책과 펜 문제의 정답을 알아냈다면, 여러분의 뇌는 System 1의 첫 응답을 검토하기 위해 System 2를 사용한 것입니다.", correct: "If you got the right answer to the notebook and pen question after taking a few seconds to reflect, then your brain used System 2 to check System 1’s initial response." },
+                { isImportant: false, korean: "하지만 우리의 뇌는 System 1을 통해 정신적 지름길을 이용하는 것에 매우 의존하는 경향이 있습니다.", correct: "However, our brains tend to rely heavily on taking mental shortcuts with System 1." },
+                { isImportant: true, korean: "그것이 사람들이 흔히 처음에 그 문제에 틀리게 답하는 이유입니다.", correct: "That is why it’s common for people to answer the question incorrectly at first." },
+                { isImportant: false, korean: "진행자: 박사님, 그럼 System 1을 System 2만큼 믿을 수 없는데도 불구하고 왜 우리는 이러한 정신적 지름길에 의존하나요?", correct: "Host: So, Doctor, why do we rely on these mental shortcuts when System 1 is not as dependable as System 2?" },
+                { isImportant: true, korean: "박사: 자, 우리는 알아차리지 못한 채 매일 약 35,000번의 결정을 내리는데, 그 모든 결정 하나하나를 의식적으로 내리는 것은 불가능합니다.", correct: "Doctor: Well, we make about 35,000 decisions every day without realizing it, and it is impossible to make every one of these consciously." },
+                { isImportant: true, korean: "그래서 뇌가 때때로 약간 게을러지는 것은 꽤 합리적이고 효과적입니다.", correct: "So it’s quite reasonable and effective for the brain to be a bit lazy sometimes." },
+                { isImportant: true, korean: "게으른 뇌를 가지고 있는 것은 우리가 집중력과 주의력을 필요로 하는 중요한 일을 하기 위한 에너지를 아끼게 해줍니다.", correct: "Having a lazy brain allows us to save energy for critical tasks that require our focus and attention." },
+                { isImportant: false, korean: "하지만 이것이 습관이 되면 위험합니다.", correct: "However, it is dangerous when this becomes a habit." },
+                { isImportant: false, korean: "여러분의 뇌가 System 1에 너무 의존하게 되면, 고도의 집중력을 필요로 하는 문제를 직면했을 때 System 2를 적용할 수 없을 것입니다.", correct: "If your brain becomes too reliant on System 1, it will not be able to apply System 2 when you confront a problem that requires intense concentration." },
+                { isImportant: true, korean: "System 2는 인간의 지성을 발휘하는 데 필수적이므로, 그것을 덜 사용할수록 게으르게 생각하는 사람이 될 가능성이 더 커집니다.", correct: "System 2 is essential for exercising human intelligence, so the less you use it, the more likely you are to become a lazy thinker." },
+                { isImportant: false, korean: "지나치게 게으른 뇌를 가진 사람들은 자주 실수를 하고 잘못된 결정을 내립니다.", correct: "Those who have an overly lazy brain frequently make errors and bad decisions." },
+                { isImportant: true, korean: "그들은 또한 어떠한 사실이 한 번도 증명되지 않았음에도 불구하고 그것을 사실로 받아들이는 습관을 키울 수도 있습니다.", correct: "They can also develop a habit of accepting things to be true even though they have never been proven." },
+                { isImportant: false, korean: "그러므로 게으른 두뇌 습관을 기르는 것은 해로울 수 있습니다.", correct: "Therefore, it can be harmful to develop lazy brain habits." },
+                { isImportant: false, korean: "진행자: 그러면 우리는 어떻게 이 게으른 두뇌 습관을 이겨낼 수 있을까요?", correct: "Host: So how can we resist these lazy brain habits?" },
+                { isImportant: false, korean: "박사: 우리는 System 2를 사용해서 깊이 생각하는 연습을 더 자주 하도록 의도적인 노력을 할 수 있습니다.", correct: "Doctor: We can make a deliberate effort to practice thinking deeply with System 2 more often." },
+                { isImportant: false, korean: "팁을 알려드릴게요. 첫 번째로, 여러분의 처음 생각을 곧바로 받아들이는 대신, 다시 생각해 보세요.", correct: "Here are some tips: First, reconsider your initial thoughts instead of accepting them right away." },
+                { isImportant: false, korean: "계속해서 더 많은 아이디어를 생각해 내고, 결정을 내리기 전 가능한 선택지들을 신중하게 비교하세요.", correct: "Keep generating more ideas and carefully compare the available options before making a decision." },
+                { isImportant: false, korean: "여러분이 모은 정보가 처음에 생각한 결론을 뒷받침하는지 스스로에게 물어보세요.", correct: "Ask yourself if the information you have gathered supports your original conclusion." },
+                { isImportant: false, korean: "그렇지 않다면, 다시 생각해 보세요.", correct: "If not, then think again." },
+                { isImportant: false, korean: "다음으로, 타고난 호기심을 이용하세요.", correct: "Next, make use of your natural curiosity." },
+                { isImportant: false, korean: "호기심은 우리가 잘 모르는 주제나 개념을 조사하도록 동기를 부여해줄 수 있습니다.", correct: "Curiosity can motivate us to investigate unfamiliar topics and ideas." },
+                { isImportant: false, korean: "그것은 우리가 주제에 대해 더 깊이 파고들고, 그것을 다양한 관점에서 탐구하도록 권장합니다.", correct: "It encourages us to dive deeper into a subject and explore it from multiple angles." },
+                { isImportant: false, korean: "그러므로 그것은 더 깊이 생각하는 습관을 만들기 위한 토대의 역할을 할 수 있습니다.", correct: "Therefore, it can serve as a foundation for building deeper thinking habits." },
+                { isImportant: false, korean: "마지막으로, 여러분의 뇌를 자극하고 더 똑똑해지기 위해서 새로운 무언가를 배워 보세요.", correct: "Finally, learn something new in order to stimulate your brain and become more intelligent." },
+                { isImportant: true, korean: "언어나 악기를 배우는 것은 쉽지 않을 수 있지만, 이 새로운 활동들은 여러분의 뇌에서 정보가 더 효율적으로 흐르게 해주는 새로운 길을 만들 겁니다.", correct: "Learning a language or a musical instrument might not be easy, but these new activities will create new paths that allow information to flow through your brain more efficiently." },
+                { isImportant: false, korean: "진행자: 좋은 조언 같네요, 박사님.", correct: "Host: That sounds like excellent advice, Doctor." },
+                { isImportant: false, korean: "청중들에게 마지막으로 하고 싶은 말이 있으신가요?", correct: "Do you have any final words for our audience?" },
+                { isImportant: false, korean: "박사: 네.", correct: "Doctor: Yes." },
+                { isImportant: true, korean: "우리는 습관의 동물이므로, 균형이 잘 잡힌 사고 습관을 기르는 것은 지극히 중요합니다.", correct: "We are creatures of habit, so it is vitally important that we develop well-balanced thinking habits." },
+                { isImportant: true, korean: "우리는 부주의한 결정을 내리는 함정에 빠지지 않도록 경계심을 유지해야 합니다.", correct: "We should remain alert so that we do not fall into the trap of making careless decisions." },
+                { isImportant: false, korean: "우리는 System 1과 System 2를 모두 조화롭게 사용하기 위해서 깊이 사고하는 방법을 배우는 데 시간을 투자해야 합니다.", correct: "We should invest time into learning how to think deeply in order to use both System 1 and System 2 harmoniously." },
+                { isImportant: false, korean: "그렇게 하면 게으른 뇌에 과도하게 의존하는 습관을 기르는 대신, 여러분은 지성을 발휘하고 지적 능력을 강화할 수 있습니다.", correct: "That way, instead of developing a habit of relying too much on a lazy brain, you can exercise your intelligence and reinforce your mental capabilities." },
+                { isImportant: false, korean: "진행자: 그렇군요, Yoon 박사님.", correct: "Host: Okay, Dr. Yoon." },
+                { isImportant: false, korean: "좋은 조언을 해주셔서 감사합니다!", correct: "Thanks for the great advice!" },
+                { isImportant: false, korean: "박사님께 큰 박수 부탁드립니다!", correct: "Please give her a big hand!" }
+            ],
+            lesson3: [
+                { isImportant: false, korean: "Humanitas는 네덜란드의 데벤터르시에 위치한 노란 벽돌집이다.", correct: "Humanitas is a yellow brick house located in the city of Deventer, the Netherlands." },
+                { isImportant: true, korean: "그것은 도움이 필요한 160명 이상의 노인 거주자들을 수용하고 있는 요양 시설이다.", correct: "It is a care center that houses more than 160 elderly residents who require assistance." },
+                { isImportant: false, korean: "Humanitas는 그곳의 지원적인 환경과 함께, 젊은 이웃이라는 특이한 요소를 제공한다.", correct: "Along with its supportive environment, Humanitas offers something unusual: young neighbors." },
+                { isImportant: false, korean: "Humanitas에서 노인 거주자들은 그들의 생활 공간을 대학생들과 공유한다.", correct: "At Humanitas, elderly residents share their living space with university students." },
+                { isImportant: true, korean: "이 독특한 ‘세대 간 생활’ 프로젝트는 네덜란드의 요양원이 받았던 돈이 예산 삭감으로 줄어든 후였던 2012년에 시작되었다.", correct: "This unique “intergenerational living” project began in 2012, after budget cuts reduced the amount of money care homes in the Netherlands received." },
+                { isImportant: false, korean: "이 자금 삭감은 사회, 교육, 그리고 상담 서비스를 포함한 여러 가지 필수적인 노인 돌봄 프로그램의 손실로 이어졌다.", correct: "This funding reduction led to the loss of many essential elderly care programs, including social, educational, and counseling services." },
+                { isImportant: true, korean: "Humanitas는 이 서비스들이 사라지면서 남은 공백을 메우기 위해 적당한 해결책을 찾아야 했다.", correct: "Humanitas needed to seek an affordable solution to fill the gap left by the removal of these services." },
+                { isImportant: true, korean: "그 건물에는 사용 가능한 빈방이 많았기 때문에, 시설장은 지역 대학생들에게 노인 거주자들과 함께 시간을 보내는 것의 대가로 무료 거처를 제공하기로 결정했다.", correct: "Since the building had numerous empty rooms available, the director decided to offer local university students free accommodations in return for spending time with the elderly residents." },
+                { isImportant: false, korean: "많은 학생들이 그 지역의 높은 임대료를 감당하기 어려워하고 있었고, 그래서 그 제안은 진정으로 모두에게 유리한 상황이었다.", correct: "Many students were struggling to afford the area’s high rents, so the proposal was a true win-win situation." },
+                { isImportant: false, korean: "이제 두 명의 주민으로부터 이 흥미진진한 공간에 대해 더 들어보자.", correct: "Now, let’s hear more about this intriguing place from two of the residents." },
+                
+                { isImportant: false, korean: "안녕하세요!", correct: "Hi!" },
+                { isImportant: true, korean: "제 이름은 Jacob Jansen이고, 2년 넘게 Humanitas에서 살고 있어요.", correct: "My name is Jacob Jansen, and I’ve been living at Humanitas for over two years." },
+                { isImportant: false, korean: "저는 이곳에서 정말 즐겁게 지내고 있어요.", correct: "I’ve really enjoyed my time here." },
+                { isImportant: true, korean: "입주 학생으로서, 저는 무료 거처에 대한 대가로 한 달에 최소 30시간을 노인 이웃들과 함께 보내야 하죠.", correct: "As a live-in student, I’m required to spend at least 30 hours per month with my elderly neighbors in exchange for free accommodations." },
+                { isImportant: false, korean: "하지만 실제로 우린 그것보다 훨씬 더 많은 시간을 함께 보내요.", correct: "In reality, however, we spend a lot more time together than that." },
+                { isImportant: false, korean: "전 때로는 그분들에게 소셜 미디어를 사용하는 법과 같은 것들을 가르쳐주고, 다른 때에는 그저 함께 시간을 보내요.", correct: "Sometimes I teach them things, such as how to use social media, and other times I just hang out with them." },
+                { isImportant: false, korean: "우리는 밥을 같이 먹고, 게임도 하고, 쇼핑을 가기도 하죠.", correct: "We have meals together, play games, and go shopping." },
+                { isImportant: false, korean: "Humanitas는 제게 요양원처럼 느껴지지 않아요.", correct: "Humanitas doesn’t feel like a care home to me." },
+                { isImportant: true, korean: "대신, 저는 그곳을 제가 속한 공동체라고 생각해요.", correct: "Instead, I consider it a community that I am a part of." },
+                { isImportant: false, korean: "집에 올 때마다, 저는 이웃들에게 저의 하루에 대해 이야기하죠.", correct: "Every time I come home, I tell my neighbors about my day." },
+                { isImportant: false, korean: "제가 고민이 있을 때, 그분들은 항상 공유해 줄 수 있는 유용한 조언이 있어요.", correct: "When I have a problem, they always have useful advice to share." },
+                { isImportant: true, korean: "평생 동안 쌓은 많은 경험과 함께, 그분들은 제가 아직 얻지 못한 지식을 가지고 있어요.", correct: "With so much experience gathered over a lifetime, they possess knowledge that I have yet to acquire." },
+                { isImportant: false, korean: "또한 그분들은 모르는 사이에 사소하지만 중요한 것들을 제게 많이 가르쳐 줘요.", correct: "They also teach me lots of little but important things, often without realizing it." },
+                { isImportant: false, korean: "예를 들어, 저는 그분들에게서 커피 한 잔과 함께 가볍게 이야기를 나누는 것의 가치를 배웠어요.", correct: "For example, I’ve learned the value of having a casual chat over a cup of coffee from them." },
+                { isImportant: false, korean: "그건 항상 분주하게 돌아다니던 것에서 벗어나 잠시 휴식을 취할 수 있는 정말 좋은 방법이에요.", correct: "It’s a really great way to take a break from rushing around all the time." },
+                { isImportant: true, korean: "저는 어르신들이 할 수 없는 일들에만 초점을 맞추었기 때문에, 그분들에 대해 안타까움을 느끼곤 했어요.", correct: "I used to feel sorry for the elderly because I focused only on the things they can’t do." },
+                { isImportant: false, korean: "하지만 이제 그분들을 볼 때, 그분들이 할 수 있는 모든 것들이 보여요.", correct: "When I look at them now, however, I see all the things they can do." },
+                { isImportant: false, korean: "확실히 Humanitas는 제게 무료로 머물 수 있는 공간 이상의 많은 것을 제공해 줘요.", correct: "Obviously, Humanitas provides me with much more than a free place to stay." },
+                { isImportant: false, korean: "여기서 절대로 잊지 못할 깊고 의미 있는 우정을 쌓았죠.", correct: "I’ve made deep, meaningful friendships that I’ll never forget here." },
+                { isImportant: false, korean: "저는 Humanitas에서 적어도 1년은 더 지내려고 해요.", correct: "I intend to stay at Humanitas for at least one more year." },
+                { isImportant: true, korean: "여기서 사는 것은 제가 가능하다고 생각하지 못했던 방식으로 제 삶을 변화시켰고, 이러한 변화의 경험에 정말 감사함을 느껴요.", correct: "Living here has changed my life in ways I never thought possible, and I’m really grateful for this transformative experience." },
+                { isImportant: false, korean: "제 이웃들에게 이미 많은 것을 배웠지만, 그분들이 제게 가르쳐 줄 수 있는 것이 아직 훨씬 더 많다고 확신해요.", correct: "I have learned so much from my neighbors already, but I’m sure there is still a lot more that they can teach me." },
+                
+                { isImportant: false, korean: "제 이름은 Helena Smit이고, 93살이에요.", correct: "My name is Helena Smit, and I am 93 years old." },
+                { isImportant: true, korean: "저는 지난 15년간 Humanitas에서 살아왔기에, 젊은이들이 이웃으로 온다는 것을 처음 알게 되었을 때를 기억해요.", correct: "I have been living at Humanitas for the past 15 years, so I remember when we were first informed that we would have young people as neighbors." },
+                { isImportant: false, korean: "정말로, 모든 사람들이 다 그것을 반기지는 않았어요!", correct: "Believe me, not everyone was happy about it!" },
+                { isImportant: false, korean: "하지만 그들이 입주하자마자, 그것은 빠르게 바뀌었죠.", correct: "But that quickly changed once they moved in." },
+                { isImportant: false, korean: "이곳의 학생들은 활기차고, 친절하고, 배려심이 많아요.", correct: "The students here are energetic, friendly, and caring." },
+                { isImportant: true, korean: "그들은 우리를 웃게 하고 즐거운 분위기를 만들죠.", correct: "They make us laugh and create a joyful mood." },
+                { isImportant: false, korean: "Humanitas는 학생들이 오기 전에도 이미 살기 괜찮은 곳이었지만, 그들이 입주하고 나서 훨씬 더 즐거워졌어요.", correct: "Humanitas was already a decent place to live before the students arrived, but it has become a lot more fun since they moved in." },
+                { isImportant: false, korean: "최근에 학생들은 잠옷 파티를 열었고, 그들과 함께 하자고 우리를 초대했어요.", correct: "Recently, the students held a pajama party and invited us to join them." },
+                { isImportant: false, korean: "그들은 우리에게 새로운 게임을 하는 방법도 가르쳐주었고, 우린 모두 즐거운 시간을 보냈죠.", correct: "They taught us how to play some new games, and we all had a great time." },
+                { isImportant: false, korean: "마치 우리가 다시 20대로 돌아간 기분이었어요.", correct: "It was like we were in our 20s again." },
+                { isImportant: false, korean: "가끔은 옆집 젊은 이웃의 아파트에서 큰 음악 소리가 들리긴 하지만, 괜찮아요.", correct: "I sometimes hear loud music from my young next-door neighbor’s apartment, but that is okay." },
+                { isImportant: true, korean: "그것은 그들이 우리 인생에 가져다준 것에 비해서는 사소한 문제거든요.", correct: "It’s a small matter compared to what they’ve brought to our lives." },
+                { isImportant: false, korean: "그들이 우리 공동체의 일원이 된 것에 저는 매일 감사해요.", correct: "I’m grateful every day that they have become part of our community." },
+                { isImportant: false, korean: "제 젊은 이웃에 대해 이야기하자면, 그녀는 이제 여기서 2년 넘게 지내왔어요.", correct: "Speaking of my young neighbor, she has been here for more than two years now." },
+                { isImportant: true, korean: "그녀는 작년에 아버지를 여의고 나서 힘든 슬픔의 시간을 겪었고, 저는 자연스럽게 하게 되는 일을 했어요.", correct: "Last year, she went through a difficult time of grief after she lost her father, so I did what came naturally." },
+                { isImportant: true, korean: "저는 그녀와 함께 있어 주었고, 그녀가 울 때 손을 잡아주었고, 그녀가 말하는 것을 들어주었죠.", correct: "I stayed with her, held her hands when she cried, and listened to what she said." },
+                { isImportant: true, korean: "나중에 그녀는 그 힘든 시기에 제가 큰 위로가 되었다고 말해주었는데, 그 사실이 저를 매우 기분 좋게 해주었어요.", correct: "She later told me that I was a great comfort during that difficult time, which made me feel very good." },
+                { isImportant: true, korean: "제가 아직 다른 사람을 위해 무언가 할 수 있다는 것이 생각날 땐 항상 기분이 좋아요.", correct: "It always feels nice to be reminded that I’m still capable of doing things for others." },
+                { isImportant: false, korean: "저는 거의 100살이고, 무릎이 좋지 않아요.", correct: "I am nearly 100 years old, and I have bad knees." },
+                { isImportant: false, korean: "저의 무릎이 더는 좋아지지 않을 거라는 것을 잘 알죠.", correct: "I understand that my knees aren’t going to get any better." },
+                { isImportant: false, korean: "이 통증에 관해서 의사가 해줄 수 있는 것이 별로 없어요.", correct: "There is nothing much the doctors can do about the pain." },
+                { isImportant: true, korean: "하지만 젊고 활기찬 사람들을 곁에 두는 것은 이 통증을 잊고 제 삶을 즐길 수 있게 도와준답니다!", correct: "But having young, vibrant people around helps me forget about the pain and enjoy my life!" },
+                
+                { isImportant: true, korean: "현재 Humanitas에 살고 있는 여섯 명의 학생들이 있고, 한 자리를 얻길 원하는 다른 학생들의 긴 대기 목록도 있다.", correct: "There are currently six students living at Humanitas, with a long waiting list of others hoping to be offered a spot." },
+                { isImportant: true, korean: "Humanitas는 어떻게 다른 나이대의 사람들이 서로 도우며 삶을 공유할 수 있는지의 좋은 예이다.", correct: "Humanitas is a great example of how people of different ages can help each other and share their lives with one another." },
+                { isImportant: false, korean: "학생 거주자들은 소중한 인생 교훈을 얻는 반면, 노인 거주자들은 삶에 대한 더 젊은 관점을 얻는다.", correct: "The older residents gain a more youthful perspective on life, while the younger residents receive valuable life lessons." },
+                { isImportant: true, korean: "유럽 전역의 점점 더 많은 요양원들이 젊은 사람들과 노인들을 조화롭게 결속시키면서 세대 간 생활을 시도하고 있다.", correct: "More and more care homes around Europe are now trying intergenerational living, bringing the young and old together in harmony." }
+            ]
+        };
+
+        // 데이터 가공
+        const problemsData = {};
+        Object.keys(rawData).forEach(lessonKey => {
+            problemsData[lessonKey] = {
+                // Scramble (어순배열): isImportant=true (핵심 문장)만 사용
+                scramble: rawData[lessonKey].filter(item => item.isImportant).map(item => ({
+                    ...item,
+                    words: processSentenceToWords(item.correct)
+                })),
+                // Full Composition (전문장 영작): 모든 문장 사용
+                fullComposition: rawData[lessonKey].map(item => ({...item}))
+            };
+        });
+
+        const buildProblemSet = () => {
+            const problemsWithIds = {};
+            Object.keys(problemsData).forEach(lessonKey => {
+                problemsWithIds[lessonKey] = {};
+                Object.keys(problemsData[lessonKey]).forEach(typeKey => {
+                    problemsWithIds[lessonKey][typeKey] = problemsData[lessonKey][typeKey].map((problem, index) => ({
+                        ...problem,
+                        id: `${lessonKey}-${typeKey}-${index}`,
+                        lesson: lessonKey
+                    }));
+                });
+            });
+            return { problemsWithIds };
+        };
+
+        const { problemsWithIds } = buildProblemSet();
+
+        const quotes = [
+            { text: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
+            { text: "Believe you can and you're halfway there.", author: "Theodore Roosevelt" },
+            { text: "The future belongs to those who believe in the beauty of their dreams.", author: "Eleanor Roosevelt" },
+        ];
+        
+        // --- 유틸리티 함수 ---
+        const shuffleArray = (array) => {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        };
+
+        const normalizeString = (str) => {
+            if (!str) return '';
+            return str.toLowerCase().replace(/[.,?!"“”'‘’`-]/g, '').replace(/\s\s+/g, ' ').trim();
+        };
+        
+        const checkCompositionAnswer = (userInput, correctAnswer) => {
+            const userFirstChar = userInput.trim().charAt(0).toLowerCase();
+            const correctFirstChar = correctAnswer.trim().charAt(0).toLowerCase();
+            const userRest = userInput.trim().substring(1);
+            const correctRest = correctAnswer.trim().substring(1);
+            const isFirstCharMatch = userFirstChar === correctFirstChar;
+            const isRestMatch = normalizeString(userRest) === normalizeString(correctRest);
+
+            if (isFirstCharMatch && isRestMatch) return true;
+            return normalizeString(userInput) === normalizeString(correctAnswer);
+        };
+        
+        // --- 컴포넌트 ---
+        const HowToUseModal = ({ closeModal }) => (
+            <div className="fixed inset-0 bg-black bg-opacity-40 flex justify-center items-center z-50 p-4 transition-opacity">
+                <div className="bg-white p-8 rounded-2xl shadow-2xl max-w-2xl w-full transform transition-all scale-95 animate-scale-in max-h-[90vh] overflow-y-auto">
+                    <div className="flex justify-between items-center mb-4">
+                        <h2 className="text-2xl font-bold text-gray-800">✨ 영어 학습 앱 사용 설명서 ✨</h2>
+                        <button onClick={closeModal} className="text-gray-500 hover:text-gray-800">&times;</button>
+                    </div>
+
+                    <div className="space-y-6 text-gray-700">
+                        <div>
+                            <h3 className="text-xl font-bold text-primary mb-2">1. 🧐 영작 포인트 확인하기</h3>
+                             <p className="mb-3">각 과의 <b>핵심 문장</b>들을 한눈에 보며 빠르게 복습합니다.</p>
+                        </div>
+                        <div>
+                            <h3 className="text-xl font-bold text-primary mb-2">2. 💪🏻 연습하기</h3>
+                            <p className="mb-3">실전 테스트 부담 없이 정답을 확인하며 공부합니다.</p>
+                            <ul className="list-disc pl-5">
+                                <li>🔀 어순배열 연습: <b>핵심 문장</b>의 단어를 순서대로 나열합니다.</li>
+                                <li>🖋️ 전문장 영작 연습: <b>모든 문장</b>을 영작합니다.</li>
+                                <li>🧩 전문장 어순배열 연습: <b>모든 문장</b>을 어순배열로 연습합니다.</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h3 className="text-xl font-bold text-primary mb-2">3. 📝 테스트</h3>
+                            <p className="mb-3">시험을 보고 점수를 확인합니다.</p>
+                             <ul className="list-disc pl-5">
+                                <li>🔀 어순배열 테스트: <b>핵심 문장</b>을 순서대로 나열하는 시험입니다.</li>
+                                <li>🔥 전문장 영작 테스트: <b>모든 문장</b>을 영작하는 시험입니다.</li>
+                                <li>📋 선택 문장 테스트: 원하는 문장만 골라서 시험을 봅니다.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <button onClick={closeModal} className="mt-8 w-full py-3 bg-primary text-white font-bold rounded-lg hover:bg-blue-600 transition shadow-md hover:shadow-lg">
+                        닫기
+                    </button>
+                </div>
+            </div>
+        );
+      
+        const Sidebar = ({ currentView, setView, setShowModal, isOpen, closeSidebar }) => {
+            const menuItems = [
+                { id: 'review', icon: '🧐', name: '영작 포인트' },
+                { id: 'practice', icon: '💪🏻', name: '연습하기' },
+                { id: 'test', icon: '📝', name: '테스트' },
+            ];
+            
+            return (
+                <>
+                    {isOpen && (
+                        <div onClick={closeSidebar} className="md:hidden fixed inset-0 bg-black bg-opacity-50 z-20"></div>
+                    )}
+                    
+                    <div className={`fixed inset-y-0 left-0 z-30 w-72 bg-white p-6 flex flex-col h-full border-r border-slate-200 transform transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : '-translate-x-full'} md:relative md:translate-x-0 md:flex-shrink-0`}>
+                        <button onClick={closeSidebar} className="md:hidden absolute top-4 right-4 text-gray-500 hover:text-gray-800">
+                           <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+
+                        <div className="mb-10 text-center cursor-pointer" onClick={() => { setView({ main: 'home' }); closeSidebar(); }}>
+                            <h1 className="text-md font-bold text-primary">✨ 에이닷 영어학원 송탄점 ✨</h1>
+                            <p className="text-2xl font-bold text-slate-800 mt-1">영어1 능률(오선영)</p>
+                            <p className="text-sm font-semibold text-slate-500 mt-1">1-3과</p>
+                        </div>
+                        <nav className="flex flex-col space-y-3">
+                                {menuItems.map(item => (
+                                <button 
+                                    key={item.id}
+                                    onClick={() => { setView({ main: item.id }); closeSidebar(); }}
+                                    className={`w-full px-4 py-3 rounded-lg transition-colors text-lg font-semibold flex flex-col items-center justify-center h-28 ${currentView.main === item.id ? 'bg-blue-50 text-primary' : 'text-slate-600 hover:bg-slate-100'}`}
+                            >
+                                <span className="text-4xl mb-1">{item.icon}</span>
+                                <span>{item.name}</span>
+                            </button>
+                        ))}
+                    </nav>
+                    <div className="mt-auto text-center">
+                        <button onClick={() => setShowModal(true)} className="text-sm font-semibold text-slate-500 hover:text-primary transition">
+                            사용법 보기 ❓
+                        </button>
+                    </div>
+                    </div>
+                </>
+            );
+        };
+        
+        const WelcomeScreen = ({ setShowModal }) => {
+             const [quote, setQuote] = useState({ text: '', author: '' });
+            useEffect(() => { setQuote(quotes[Math.floor(Math.random() * quotes.length)]); }, []);
+
+            return (
+                <div className="flex flex-col items-center justify-center h-full text-center p-8">
+                    <h2 className="text-4xl font-bold text-slate-800 mb-4">영작 연습을 시작해 보세요</h2>
+                    <p className="text-lg text-slate-500 mb-8">왼쪽 메뉴에서 학습 유형을 선택하세요.</p>
+                    <div className="mb-8 p-4 bg-white rounded-lg shadow-sm border border-slate-200 w-full max-w-md md:max-w-2xl">
+                        <p className="text-xl text-slate-600 md:whitespace-nowrap">"{quote.text}"</p>
+                        <p className="text-md text-slate-400 mt-2">- {quote.author}</p>
+                    </div>
+                     <button onClick={() => setShowModal(true)} className="px-6 py-2 bg-white border border-slate-300 rounded-full text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+                        사용법 보기 ❓
+                    </button>
+                </div>
+            );
+        };
+
+        const SubMenuScreen = ({ title, icon, items, onItemClick }) => (
+            <div className="p-8 h-full flex flex-col justify-center animate-scale-in">
+                <div className="w-full max-w-2xl mx-auto">
+                    <h2 className="text-3xl font-bold text-slate-800 mb-6 flex items-center gap-3">
+                        <span className="text-4xl">{icon}</span>
+                        {title}
+                    </h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {items.map(item => (
+                            <button
+                                key={item.name}
+                                onClick={() => onItemClick(item.payload)}
+                                className="w-full text-left p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:bg-slate-50 border border-slate-200 transition-all transform hover:-translate-y-0.5 flex items-center"
+                            >
+                                <span className="text-2xl mr-4">{item.icon}</span>
+                                <span className="font-semibold text-slate-700">{item.name}</span>
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            </div>
+        );
+        
+        const ReviewScreen = ({ problems, backToMenu }) => {
+            return (
+                <div className="p-4 sm:p-8 flex flex-col h-full bg-slate-50">
+                    <div className="flex justify-between items-center mb-6 flex-shrink-0">
+                        <h1 className="text-2xl font-bold text-slate-900">🧐 영작 포인트 확인하기</h1>
+                        <button onClick={backToMenu} className="bg-white px-4 py-2 rounded-lg font-semibold hover:bg-slate-100 transition text-sm shadow border border-slate-200">← 뒤로가기</button>
+                    </div>
+                    <div className="bg-white p-6 sm:p-8 rounded-xl shadow-sm border border-slate-200 flex-grow overflow-y-auto">
+                        <ul className="space-y-4">
+                            {problems.length > 0 ? problems.map((p, index) => (
+                                <li key={p.id || index} className="p-4 rounded-lg bg-slate-50 border-l-4 border-primary">
+                                    <p className="font-bold text-slate-800"><span className="text-slate-400 mr-2">{p.lesson.replace('lesson', '')}과</span>{p.korean}</p>
+                                    <p className="text-primary mt-1 font-medium">{p.correct}</p>
+                                </li>
+                            )) : <p className="text-slate-500">표시할 문제가 없습니다.</p>}
+                        </ul>
+                    </div>
+                </div>
+            );
+        };
+        
+        const LessonSelectionScreen = ({ selection, setQuizOptions, backToMenu }) => {
+            const { mode, type } = selection;
+            const [selectedLessons, setSelectedLessons] = useState([]);
+            const [numQuestions, setNumQuestions] = useState(10);
+            const availableLessons = useMemo(() => Object.keys(problemsData).map(key => key.replace('lesson', '')), []);
+
+            const typeLabels = {
+                scramble: '어순배열',
+                fullComposition: '전문장 영작',
+                fullCompositionScramble: '전문장 어순배열'
+            };
+            const title = mode === 'practice' 
+                ? `${typeLabels[type]} 연습` 
+                : `${typeLabels[type]} 테스트`;
+
+            const handleLessonToggle = (lesson) => {
+                setSelectedLessons(prev =>
+                    prev.includes(lesson)
+                        ? prev.filter(l => l !== lesson)
+                        : [...prev, lesson]
+                );
+            };
+
+            const startQuiz = (options = {}) => {
+                if (selectedLessons.length === 0) {
+                    alert("과를 먼저 선택해주세요.");
+                    return;
+                }
+
+                const sortedLessons = [...selectedLessons].sort((a, b) => a - b);
+                let problemType = type;
+                
+                let sourceKey = type;
+                if (type === 'fullCompositionScramble') sourceKey = 'fullComposition';
+
+                let problems = [];
+                sortedLessons.forEach(lessonNum => {
+                    const key = `lesson${lessonNum}`;
+                    if (problemsWithIds[key] && problemsWithIds[key][sourceKey]) {
+                        problems.push(...problemsWithIds[key][sourceKey]);
+                    }
+                });
+
+                // fullCompositionScramble인 경우, words가 없을 수 있으므로 처리
+                if (type === 'fullCompositionScramble') {
+                     problems = problems.map(p => ({
+                         ...p,
+                         words: processSentenceToWords(p.correct)
+                     }));
+                }
+
+                if (problems.length === 0) {
+                    alert('선택한 과에 학습할 문제가 없습니다.');
+                    return;
+                }
+                
+                if (mode === 'practice') {
+                    if (options.isRandom) problems = shuffleArray(problems);
+                    setQuizOptions({ ...selection, problems, lessons: sortedLessons, random: options.isRandom });
+                } else if (mode === 'test') {
+                    if(numQuestions > problems.length) {
+                        alert(`선택한 과의 전체 문제 수(${problems.length}개)가 설정한 문제 수(${numQuestions}개)보다 적습니다. 가능한 문제 수로 테스트를 시작합니다.`);
+                    }
+                    const randomProblems = shuffleArray(problems).slice(0, numQuestions);
+                    setQuizOptions({ ...selection, problems: randomProblems });
+                }
+            };
+
+            return (
+                <div className="p-8 flex items-center justify-center h-full animate-scale-in">
+                    <div className="w-full max-w-3xl bg-white p-8 rounded-xl shadow-lg border border-slate-200">
+                        <button onClick={backToMenu} className="mb-4 text-sm font-semibold text-slate-500 hover:text-primary">← 뒤로가기</button>
+                        <h1 className="text-3xl font-bold text-center mb-2 text-slate-900">{title}</h1>
+                        <p className="text-center text-slate-500 mb-8">학습할 과를 모두 선택하세요.</p>
+                        
+                        <div className="flex justify-center flex-wrap gap-4 mb-8">
+                            {availableLessons.map(lesson => {
+                                const isSelected = selectedLessons.includes(lesson);
+                                return (
+                                    <button 
+                                        key={lesson} 
+                                        onClick={() => handleLessonToggle(lesson)}
+                                        className={`px-6 py-3 text-lg font-bold rounded-lg transition-transform transform hover:scale-105 ${isSelected ? 'bg-primary text-white shadow-lg' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
+                                    >
+                                        {lesson}과
+                                    </button>
+                                );
+                            })}
+                        </div>
+
+                        {mode === 'test' && (
+                            <div className="mb-8 flex items-center justify-center gap-4">
+                                <label htmlFor="numQuestions" className="font-semibold text-slate-600">문제 수:</label>
+                                <input
+                                    type="number"
+                                    id="numQuestions"
+                                    value={numQuestions}
+                                    onChange={(e) => setNumQuestions(Math.max(1, parseInt(e.target.value) || 1))}
+                                    className="w-24 p-2 bg-white border border-slate-300 rounded-md text-slate-900 text-center focus:ring-primary focus:border-primary"
+                                />
+                            </div>
+                        )}
+                        
+                        {mode === 'practice' ? (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <button onClick={() => startQuiz({ isRandom: false })} className="w-full p-4 bg-primary text-white rounded-lg hover:bg-blue-600 font-bold text-lg transition shadow-md disabled:opacity-50" disabled={selectedLessons.length === 0}>순서대로 시작</button>
+                                <button onClick={() => startQuiz({ isRandom: true })} className="w-full p-4 bg-green-500 text-white rounded-lg hover:bg-green-600 font-bold text-lg transition shadow-md disabled:opacity-50" disabled={selectedLessons.length === 0}>랜덤으로 시작</button>
+                            </div>
+                        ) : (
+                            <button onClick={() => startQuiz()} className="w-full p-4 bg-primary text-white rounded-lg hover:bg-blue-600 font-bold text-lg transition shadow-md disabled:opacity-50" disabled={selectedLessons.length === 0}>테스트 시작</button>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+        
+        const SelectiveTestScreen = ({ linkedProblems, setQuizOptions, backToMenu }) => {
+            const [selectedProblems, setSelectedProblems] = useState([]);
+            const [lessonFilter, setLessonFilter] = useState('all');
+            const [sentenceTypeFilter, setSentenceTypeFilter] = useState('all'); 
+            
+            const availableLessons = useMemo(() => [...new Set(linkedProblems.map(p => p.lesson))], [linkedProblems]);
+
+            const filteredProblems = useMemo(() => {
+                return linkedProblems.filter(p => {
+                    const lessonMatch = lessonFilter === 'all' || p.lesson === lessonFilter;
+                    const typeMatch = sentenceTypeFilter === 'all' 
+                        ? true 
+                        : (sentenceTypeFilter === 'important' ? p.isImportant : !p.isImportant);
+                    return lessonMatch && typeMatch;
+                });
+            }, [lessonFilter, sentenceTypeFilter, linkedProblems]);
+
+            const handleToggle = (problem) => {
+                setSelectedProblems(prev =>
+                    prev.some(p => p.id === problem.id)
+                        ? prev.filter(p => p.id !== problem.id)
+                        : [...prev, problem]
+                );
+            };
+
+            const handleStartTest = (testType) => {
+                if (selectedProblems.length === 0) {
+                    alert("테스트할 문장을 먼저 선택해주세요.");
+                    return;
+                }
+                
+                let problems = [...selectedProblems];
+                
+                if (testType === 'scramble') {
+                    problems = problems.map(p => ({
+                        ...p,
+                        words: processSentenceToWords(p.correct)
+                    }));
+                }
+
+                setQuizOptions({
+                    mode: 'test',
+                    type: testType,
+                    problems: shuffleArray(problems)
+                });
+            };
+
+            return (
+                <div className="p-4 sm:p-8 flex flex-col h-full bg-slate-50 animate-scale-in">
+                    <div className="flex justify-between items-center mb-4">
+                         <h1 className="text-2xl font-bold text-slate-900">📋 선택 문장 테스트</h1>
+                         <button onClick={backToMenu} className="bg-white px-4 py-2 rounded-lg font-semibold hover:bg-slate-100 transition text-sm shadow border border-slate-200">← 뒤로가기</button>
+                    </div>
+
+                    <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-4 sticky top-4 z-10">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label className="text-sm font-semibold text-slate-600">과 선택:</label>
+                                <select value={lessonFilter} onChange={e => setLessonFilter(e.target.value)} className="w-full mt-1 p-2 border border-slate-300 rounded-md">
+                                    <option value="all">전체</option>
+                                    {availableLessons.map(l => <option key={l} value={l}>{l.replace('lesson', '')}과</option>)}
+                                </select>
+                            </div>
+                            <div>
+                                <label className="text-sm font-semibold text-slate-600">문장 유형:</label>
+                                <select value={sentenceTypeFilter} onChange={e => setSentenceTypeFilter(e.target.value)} className="w-full mt-1 p-2 border border-slate-300 rounded-md">
+                                    <option value="all">모든 문장</option>
+                                    <option value="important">핵심 문장 (영작 포인트)</option>
+                                    <option value="normal">일반 문장</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div className="mt-4 flex flex-wrap gap-2 justify-between items-center">
+                            <p className="font-semibold text-primary">{selectedProblems.length}개 문장 선택됨</p>
+                            <div className="flex flex-wrap gap-2">
+                                <button onClick={() => handleStartTest('scramble')} disabled={selectedProblems.length === 0} className="px-3 py-2 text-sm bg-primary text-white font-bold rounded-lg hover:bg-blue-600 transition disabled:opacity-50">어순배열 테스트</button>
+                                <button onClick={() => handleStartTest('fullComposition')} disabled={selectedProblems.length === 0} className="px-3 py-2 text-sm bg-primary text-white font-bold rounded-lg hover:bg-blue-600 transition disabled:opacity-50">영작 테스트</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex-grow overflow-y-auto">
+                        <div className="space-y-3">
+                            {filteredProblems.length > 0 ? filteredProblems.map(problem => (
+                                <div key={problem.id} className={`flex items-start gap-3 p-3 rounded-lg cursor-pointer transition ${selectedProblems.some(p => p.id === problem.id) ? 'bg-blue-50' : 'hover:bg-slate-50'}`} onClick={() => handleToggle(problem)}>
+                                    <input type="checkbox" checked={selectedProblems.some(p => p.id === problem.id)} readOnly className="mt-1 h-5 w-5 rounded border-slate-300 text-primary focus:ring-primary"/>
+                                    <div className="flex-1">
+                                        <div className="flex items-center gap-2 mb-1">
+                                            {problem.isImportant && <span className="text-xs font-bold text-white bg-accent px-2 py-0.5 rounded-full">핵심</span>}
+                                            <span className="text-xs font-bold text-slate-400 border border-slate-200 px-2 py-0.5 rounded-full">{problem.lesson.replace('lesson', '')}과</span>
+                                        </div>
+                                        <p className="font-semibold text-slate-800">{problem.korean}</p>
+                                        <p className="text-sm text-primary mt-1 font-medium">{problem.correct}</p>
+                                    </div>
+                                </div>
+                            )) : <div className="text-center p-8 text-slate-500">표시할 문장이 없습니다.</div>}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+        
+        const QuizScreen = ({ options, backToMenu, restartQuiz }) => {
+            const [questions, setQuestions] = useState([]);
+            const [currentQIndex, setCurrentQIndex] = useState(0);
+            const [userAnswers, setUserAnswers] = useState([]);
+            const [showResults, setShowResults] = useState(false);
+            const [quizKey, setQuizKey] = useState(Date.now());
+            
+            useEffect(() => {
+                setQuestions(options.problems || []);
+                setUserAnswers(new Array((options.problems || []).length).fill(null));
+                setCurrentQIndex(0);
+                setShowResults(false);
+                setQuizKey(Date.now());
+            }, [options]);
+
+            const handleAnswer = useCallback((answer, isCorrect) => {
+                setUserAnswers(prev => {
+                    const newAnswers = [...prev];
+                    newAnswers[currentQIndex] = { answer, isCorrect };
+                    return newAnswers;
+                });
+            }, [currentQIndex]);
+
+            const goToNext = () => {
+                if (currentQIndex < questions.length - 1) {
+                    setCurrentQIndex(currentQIndex + 1);
+                } else {
+                    if (options.mode === 'test') {
+                        setShowResults(true);
+                    } else {
+                        alert("마지막 문제입니다!");
+                    }
+                }
+            };
+            const goToPrev = () => {
+                if (currentQIndex > 0) {
+                    setCurrentQIndex(currentQIndex - 1);
+                }
+            };
+            if (questions.length === 0) return <div>문제가 없습니다.</div>;
+
+            if (showResults) {
+                return <ResultScreen questions={questions} userAnswers={userAnswers} backToMenu={backToMenu} restartQuiz={restartQuiz} />;
+            }
+
+            const currentQuestion = questions[currentQIndex];
+            const renderQuizType = () => {
+                const quizProps = {
+                    key: quizKey + '-' + currentQIndex,
+                    question: currentQuestion,
+                    options: options,
+                    onAnswer: handleAnswer,
+                };
+                switch (options.type) {
+                    case 'scramble':
+                    case 'fullCompositionScramble':
+                        return <ScrambleQuiz {...quizProps} />;
+                    case 'fullComposition':
+                        return <CompositionQuiz {...quizProps} />;
+                    default:
+                        return <div>선택된 문제 유형이 없습니다.</div>;
+                }
+            };
+
+            return (
+                <div className="p-4 sm:p-8 flex flex-col h-full bg-slate-50">
+                    <div className="flex justify-between items-center mb-6">
+                        <button onClick={backToMenu} className="bg-white px-4 py-2 rounded-lg font-semibold hover:bg-slate-100 transition text-sm shadow border border-slate-200">← 뒤로가기</button>
+                        <div className="text-lg font-bold bg-white px-4 py-1 rounded-full text-slate-700 shadow-sm border border-slate-200">
+                            {`${currentQIndex + 1} / ${questions.length}`}
+                        </div>
+                    </div>
+                    
+                    <div className="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200 flex-grow">
+                        {renderQuizType()}
+                    </div>
+
+                    <div className="flex mt-6 justify-between items-center">
+                        {options.mode === 'practice' ? (
+                            <button onClick={goToPrev} disabled={currentQIndex === 0} className="px-6 py-3 rounded-lg bg-slate-200 text-slate-800 font-bold hover:bg-slate-300 disabled:opacity-50">이전</button>
+                        ) : (
+                            <div></div> 
+                        )}
+                        <button onClick={goToNext} className={`px-6 py-3 rounded-lg bg-primary text-white font-bold hover:bg-blue-600`}>
+                            {currentQIndex === questions.length - 1 ? (options.mode === 'test' ? '결과 보기' : '마지막 문제') : '다음'}
+                        </button>
+                    </div>
+                </div>
+            );
+        };
+        
+        const ScrambleQuiz = ({ question, options, onAnswer }) => {
+            const initialShuffledWords = useMemo(() => {
+                if (!question.words) return [];
+                return shuffleArray(question.words.map((word, index) => ({ word, originalIndex: index })));
+            }, [question]);
+
+            const [answerWords, setAnswerWords] = useState([]);
+            const [hiddenIndexes, setHiddenIndexes] = useState([]);
+            const [result, setResult] = useState(null);
+            const isAnswered = result !== null;
+
+            useEffect(() => {
+                if (options.mode === 'test') {
+                    const userAnswer = answerWords.map(item => item.word).join(' ');
+                    const normalizedUser = normalizeString(userAnswer);
+                    const normalizedCorrect = normalizeString(question.correct);
+                    const isCorrect = normalizedUser === normalizedCorrect;
+                    onAnswer(userAnswer, isCorrect);
+                }
+            }, [answerWords, options.mode, question.correct, onAnswer]);
+            
+            const selectWord = (wordItem) => {
+                if (options.mode === 'practice' && isAnswered) return;
+                setAnswerWords([...answerWords, wordItem]);
+                setHiddenIndexes([...hiddenIndexes, wordItem.originalIndex]);
+            };
+
+            const removeWord = (itemToRemove, indexInAnswer) => {
+                if (options.mode === 'practice' && isAnswered) return;
+                setAnswerWords(answerWords.filter((_, i) => i !== indexInAnswer));
+                setHiddenIndexes(hiddenIndexes.filter(i => i !== itemToRemove.originalIndex));
+            };
+            
+            const checkAnswer = () => {
+                if (answerWords.length === 0) return;
+                const userAnswer = answerWords.map(item => item.word).join(' ');
+                const isCorrect = normalizeString(userAnswer) === normalizeString(question.correct);
+                setResult(isCorrect);
+                onAnswer(userAnswer, isCorrect);
+            };
+            const resetAnswer = () => {
+                setAnswerWords([]);
+                setHiddenIndexes([]);
+                setResult(null);
+                onAnswer(null, false);
+            };
+
+            return (
+                <div className="flex flex-col h-full">
+                    <p className="text-md font-medium text-slate-500 mb-2">
+                        {options.type === 'fullCompositionScramble' ? '전문장 어순배열 연습' : '핵심 문장 어순배열'} (문장 부호 제외)
+                    </p>
+                    <p className="text-xl font-bold text-slate-900 mb-6 p-4 bg-slate-100 rounded-lg">"{question.korean}"</p>
+                    <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg min-h-[120px]">
+                        <p className="font-semibold text-sm text-slate-500 mb-3">단어 보기</p>
+                        <div className="flex flex-wrap gap-2">
+                            {initialShuffledWords.map((wordItem, index) => (
+                                <button 
+                                    key={index} 
+                                    onClick={() => selectWord(wordItem)} 
+                                    className="px-3 py-1.5 bg-white border border-slate-300 text-slate-700 rounded-md font-semibold hover:bg-slate-100 transition"
+                                    style={{ visibility: hiddenIndexes.includes(wordItem.originalIndex) ? 'hidden' : 'visible' }}
+                                    disabled={options.mode === 'practice' && isAnswered}
+                                >
+                                    {wordItem.word}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                    
+                    <div className="mt-4 p-4 border-2 border-dashed border-slate-300 rounded-lg min-h-[120px] bg-blue-50/50">
+                        <p className="font-semibold text-sm text-slate-500 mb-3">정답 영역</p>
+                        <div className="flex flex-wrap gap-2">
+                            {answerWords.map((item, index) => (
+                                <button 
+                                    key={index} 
+                                    onClick={() => removeWord(item, index)} 
+                                    className="px-3 py-1.5 bg-primary text-white rounded-md font-semibold hover:bg-blue-600 transition"
+                                    disabled={options.mode === 'practice' && isAnswered}
+                                >
+                                    {item.word}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="mt-auto pt-6">
+                        {options.mode === 'practice' ? (
+                            <div>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <button onClick={checkAnswer} className="w-full py-3 bg-primary text-white font-bold rounded-lg hover:bg-blue-600 transition disabled:opacity-50" disabled={isAnswered}>정답 확인</button>
+                                    <button onClick={resetAnswer} className="w-full py-3 bg-slate-200 text-slate-800 font-semibold rounded-lg hover:bg-slate-300 transition">초기화</button>
+                                </div>
+                                {result !== null && (
+                                    <div className={`mt-4 p-4 rounded-lg ${result ? 'bg-green-100 text-green-800 border border-green-200' : 'bg-red-100 text-red-800 border border-red-200'}`}>
+                                        <p className="font-bold text-lg">{result ? '✅ 정답입니다!' : '❌ 틀렸습니다.'}</p>
+                                        <p className="mt-2"><b>정답:</b> {question.correct}</p>
+                                    </div>
+                                )}
+                            </div>
+                        ) : (
+                            <div className="flex justify-end">
+                                <button onClick={resetAnswer} className="py-2 px-4 bg-slate-200 text-slate-800 font-semibold rounded-lg hover:bg-slate-300 transition">초기화</button>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+        
+        const CompositionQuiz = ({ question, options, onAnswer }) => {
+            const [userInput, setUserInput] = useState('');
+            const [result, setResult] = useState(null);
+            const isAnswered = result !== null;
+            const instructionText = "다음 주어진 우리말에 맞게 영작하세요.";
+
+            const renderDiff = (userInput, correct) => {
+                const userWords = userInput.trim().split(/\s+/);
+                const correctWords = correct.trim().split(/\s+/);
+
+                return (
+                    <div>
+                        <p className="font-semibold">내 답안:</p>
+                        <p className="p-2 rounded bg-slate-50 leading-relaxed">
+                            {userWords.map((word, index) => {
+                                const isCorrect = index < correctWords.length && normalizeString(word) === normalizeString(correctWords[index]);
+                                return <span key={index} className={isCorrect ? 'text-green-700' : 'text-red-700 line-through'}>{word} </span>
+                            })}
+                        </p>
+                        <p className="mt-2 font-semibold">정답:</p>
+                        <p className="p-2 rounded bg-green-50 text-green-800 leading-relaxed">{correct}</p>
+                    </div>
+                );
+            };
+
+            useEffect(() => {
+                if (options.mode === 'test') {
+                    const isCorrect = checkCompositionAnswer(userInput, question.correct);
+                    onAnswer(userInput, isCorrect);
+                }
+            }, [userInput, options.mode, question.correct, onAnswer]);
+
+            const checkAnswer = () => {
+                if (!userInput.trim()) return;
+                const isCorrect = checkCompositionAnswer(userInput, question.correct);
+                setResult(isCorrect);
+                onAnswer(userInput, isCorrect);
+            };
+            const resetAnswer = () => {
+                setUserInput('');
+                setResult(null);
+                onAnswer(null, false);
+            };
+            
+            const handleKeyDown = (e) => {
+                if (e.key === 'Tab') e.preventDefault();
+            };
+
+            return (
+                <div className="flex flex-col h-full">
+                    <p className="text-md font-medium text-slate-500 mb-2">{instructionText}</p>
+                    <div className="p-4 bg-slate-100 rounded-lg mb-4">
+                        <div className="flex items-center gap-2 mb-2">
+                            {question.isImportant && <span className="text-xs font-bold text-white bg-accent px-2 py-0.5 rounded-full">핵심</span>}
+                        </div>
+                        <p className="text-xl font-bold text-slate-900">"{question.korean}"</p>
+                    </div>
+                    <textarea 
+                        value={userInput}
+                        onChange={(e) => setUserInput(e.target.value)}
+                        onKeyDown={handleKeyDown}
+                        disabled={options.mode === 'practice' && isAnswered}
+                        className="w-full p-3 bg-white border-2 border-slate-300 rounded-lg text-lg text-slate-800 focus:ring-2 focus:ring-primary focus:border-primary transition flex-grow"
+                        rows="5"
+                        placeholder="여기에 영어 문장을 입력하세요..."
+                        autoComplete="off"
+                        autoCorrect="off"
+                        autoCapitalize="off"
+                        spellCheck="false"
+                    />
+                    <div className="mt-auto pt-6">
+                        {options.mode === 'practice' ? (
+                            <div>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <button onClick={checkAnswer} className="w-full py-3 bg-primary text-white font-bold rounded-lg hover:bg-blue-600 transition disabled:opacity-50" disabled={isAnswered}>정답 확인</button>
+                                    <button onClick={resetAnswer} className="w-full py-3 bg-slate-200 text-slate-800 font-semibold rounded-lg hover:bg-slate-300 transition">초기화</button>
+                                </div>
+                                {result !== null && (
+                                    <div className={`mt-4 p-4 rounded-lg ${result ? 'bg-green-100 text-green-800 border border-green-200' : 'bg-red-100 border border-red-200'}`}>
+                                        <p className="font-bold text-lg">{result ? '✅ 정답입니다!' : '❌ 틀렸습니다.'}</p>
+                                        {result ? (
+                                            <p className="mt-2 text-green-800"><b>정답:</b> {question.correct}</p>
+                                        ) : (
+                                            <div className="mt-2 text-red-800">
+                                                {renderDiff(userInput, question.correct)}
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+                        ) : (
+                            <div className="flex justify-end">
+                                <button onClick={resetAnswer} className="py-2 px-4 bg-slate-200 text-slate-800 font-semibold rounded-lg hover:bg-slate-300 transition">초기화</button>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        const ResultScreen = ({ questions, userAnswers, backToMenu, restartQuiz }) => {
+            const correctCount = userAnswers.filter(a => a && a.isCorrect).length;
+            const totalCount = questions.length;
+            const score = totalCount > 0 ? Math.round((correctCount / totalCount) * 100) : 0;
+            const wrongQuestions = questions.filter((q, index) => !userAnswers[index]?.isCorrect);
+
+            const handleRetry = () => {
+                if (wrongQuestions.length === 0) {
+                    alert('틀린 문제가 없습니다!');
+                    return;
+                }
+                restartQuiz(wrongQuestions);
+            };
+
+            return (
+                <div className="p-4 sm:p-8 flex items-center justify-center h-full bg-slate-50">
+                    <div className="w-full max-w-4xl">
+                        <div className="text-center bg-white p-6 sm:p-8 rounded-2xl shadow-lg border border-slate-200">
+                            <h1 className="text-3xl font-bold text-slate-900">🎉 최종 결과 🎉</h1>
+                            <p className="mt-4 text-5xl font-bold text-primary">{score}<span className="text-2xl text-slate-500">점</span></p>
+                            <p className="mt-2 text-md text-slate-600">
+                                총 <span className="font-bold">{totalCount}</span>문제 중 <span className="font-bold text-primary">{correctCount}</span>문제를 맞혔습니다.
+                            </p>
+                            <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
+                                <button onClick={() => backToMenu({ main: 'home' })} className="w-full sm:w-auto px-6 py-3 rounded-xl bg-primary hover:bg-blue-600 text-white font-bold shadow-sm transition-all">메인 메뉴로</button>
+                                {wrongQuestions.length > 0 && (
+                                    <button onClick={handleRetry} className="w-full sm:w-auto px-6 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold shadow-sm transition-all">
+                                        오답 문제 ({wrongQuestions.length}개) 다시 풀기
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+
+                        <div className="mt-8 bg-white p-6 sm:p-8 rounded-2xl shadow-lg border border-slate-200">
+                            <h3 className="text-xl font-bold text-slate-800 mb-6">상세 결과 보기</h3>
+                            <ul className="space-y-4 max-h-[40vh] overflow-y-auto pr-2">
+                                {questions.map((q, index) => {
+                                    const userAnswer = userAnswers[index];
+                                    const isCorrect = userAnswer ? userAnswer.isCorrect : false;
+                                    return (
+                                        <li key={q.id || index} className={`p-4 rounded-lg border-l-4 ${isCorrect ? 'border-green-400 bg-green-50' : 'border-red-400 bg-red-50'}`}>
+                                            <p className="font-bold text-sm mb-2 text-slate-600">{`${index + 1}번`} {isCorrect ? '⭕' : '❌'}</p>
+                                            <p className="text-slate-700 font-semibold">{q.korean}</p>
+                                            {!isCorrect && <p className="text-sm text-red-600 mt-1">학생 답: {userAnswer && userAnswer.answer ? userAnswer.answer : '풀지 않음'}</p>}
+                                            <p className="text-sm text-green-700 mt-1">정답: {q.correct}</p>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const App = () => {
+            const [view, setView] = useState({ main: 'home', sub: null, options: {} });
+            const [showModal, setShowModal] = useState(false);
+            const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+            // 선택 문장 테스트용 전체 데이터 (모든 문장 포함)
+            const linkedProblems = useMemo(() => {
+                return Object.values(problemsWithIds).flatMap(lesson => lesson.fullComposition);
+            }, []);
+            
+            const handleSetView = (newView) => {
+                setView(prev => ({...prev, ...newView, sub: null, options: {} }));
+                setIsSidebarOpen(false);
+            };
+
+            const handleSubView = (sub, options = {}) => {
+                setView(prev => ({...prev, sub, options }));
+            };
+
+            const handleSetQuizOptions = (quizOptions) => {
+                setView(prev => ({ ...prev, sub: 'quiz', options: { ...prev.options, ...quizOptions } }));
+            };
+
+            const restartQuiz = (problems) => {
+                setView(prev => ({ ...prev, sub: 'quiz', options: { ...prev.options, problems: shuffleArray(problems), isRetry: true } }));
+            };
+
+            const handleReviewSelect = (lessons) => {
+                // 영작 포인트 확인하기: Scramble 데이터(핵심문장)를 사용하여 보여줌
+                let problems = [];
+                lessons.forEach(lessonNum => {
+                    const lessonKey = `lesson${lessonNum}`;
+                    if (problemsWithIds[lessonKey] && problemsWithIds[lessonKey].scramble) {
+                        problems = [...problems, ...problemsWithIds[lessonKey].scramble];
+                    }
+                });
+                handleSubView('reviewScreen', { problems });
+            };
+
+            const renderMainContent = () => {
+                const { main, sub, options } = view;
+
+                if (sub === 'reviewScreen') {
+                    return <ReviewScreen problems={options.problems} backToMenu={() => handleSetView({ main: 'review' })} />;
+                }
+                if (sub === 'lessonSelection') {
+                    return <LessonSelectionScreen selection={options} setQuizOptions={handleSetQuizOptions} backToMenu={() => handleSetView({ main: options.mode })} />;
+                }
+                if (sub === 'quiz') {
+                    return <QuizScreen options={options} backToMenu={() => handleSetView({ main: options.mode })} restartQuiz={restartQuiz} />;
+                }
+                if (sub === 'selectiveTest') {
+                    return <SelectiveTestScreen linkedProblems={linkedProblems} setQuizOptions={handleSetQuizOptions} backToMenu={() => handleSetView({ main: 'test' })} />;
+                }
+                
+                switch (main) {
+                    case 'review':
+                        return <SubMenuScreen
+                                    title="영작 포인트 확인하기"
+                                    icon="🧐"
+                                    items={[
+                                        { name: '1과 확인하기', icon: '1️⃣', payload: { lessons: ['1'] } },
+                                        { name: '2과 확인하기', icon: '2️⃣', payload: { lessons: ['2'] } },
+                                        { name: '3과 확인하기', icon: '3️⃣', payload: { lessons: ['3'] } },
+                                        { name: '1-3과 모두 확인', icon: '📚', payload: { lessons: ['1', '2', '3'] } },
+                                    ]}
+                                    onItemClick={({ lessons }) => handleReviewSelect(lessons)}
+                                />;
+                    case 'practice':
+                        return <SubMenuScreen
+                                    title="연습하기"
+                                    icon="💪🏻"
+                                    items={[
+                                        { name: '어순배열 연습', icon: '🔀', payload: { mode: 'practice', type: 'scramble' } },
+                                        { name: '전문장 영작 연습', icon: '🖋️', payload: { mode: 'practice', type: 'fullComposition' } },
+                                        { name: '전문장 어순배열 연습', icon: '🧩', payload: { mode: 'practice', type: 'fullCompositionScramble' } }
+                                    ]}
+                                    onItemClick={(payload) => handleSubView('lessonSelection', payload)}
+                                />;
+                    case 'test':
+                         return <SubMenuScreen
+                                    title="테스트"
+                                    icon="📝"
+                                    items={[
+                                        { name: '어순배열 테스트', icon: '🔀', payload: { mode: 'test', type: 'scramble' } },
+                                        { name: '전문장 영작 테스트', icon: '🔥', payload: { mode: 'test', type: 'fullComposition' } },
+                                        { name: '선택 문장 테스트', icon: '📋', payload: { isSelective: true } }
+                                    ]}
+                                    onItemClick={(payload) => payload.isSelective ? handleSubView('selectiveTest') : handleSubView('lessonSelection', payload)}
+                                />;
+                    case 'home':
+                    default:
+                        return <WelcomeScreen setShowModal={setShowModal} />;
+                }
+            };
+
+            return (
+                <div className="flex h-screen font-sans relative">
+                    {showModal && <HowToUseModal closeModal={() => setShowModal(false)} />}
+                    <Sidebar
+                        currentView={view}
+                        setView={handleSetView}
+                        setShowModal={setShowModal}
+                        isOpen={isSidebarOpen}
+                        closeSidebar={() => setIsSidebarOpen(false)}
+                    />
+                    <main className="flex-grow bg-slate-50 transition-all duration-300">
+                        {renderMainContent()}
+                    </main>
+                    <button
+                        onClick={() => setIsSidebarOpen(true)}
+                        className="md:hidden fixed top-4 left-4 z-40 bg-white p-2 rounded-full shadow-lg text-gray-800"
+                        aria-label="Open menu"
+                    >
+                        <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            );
+        };
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+</body>
+</html>
